@@ -201,20 +201,9 @@
     .post-content { font-size: 18px; line-height: 1.8; }
     .entry-content { font-size: 16px; }
     .post-entry:has(.entry-cover) { grid-template-columns: 240px 1fr; }
-    /* figures break out of the text column so animations read well */
-    .post-content figure {
-        width: min(1120px, calc(100vw - 96px));
-        position: relative;
-        left: 50%;
-        transform: translateX(-50%);
-    }
+    /* figures fill the text column, so text and figures share one edge; click to enlarge */
     .post-content figure img,
     .post-content figure video { width: 100%; }
-    .post-content figure figcaption {
-        max-width: var(--main-width);
-        margin-left: auto;
-        margin-right: auto;
-    }
 }
 
 @media (min-width: 1600px) {
@@ -223,7 +212,6 @@
         --nav-width: 1320px;
     }
     .post-content { font-size: 19px; }
-    .post-content figure { width: min(1240px, calc(100vw - 120px)); }
 }
 
 /* ---------- Reading font for article text ---------- */
