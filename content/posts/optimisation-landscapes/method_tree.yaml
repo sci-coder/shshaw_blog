@@ -1,0 +1,232 @@
+# Data for the interactive family tree (the last figure), drawn by layouts/shortcodes/method-tree.html.
+# Leaf fields: id, name, note (kind of noise or a short tag), fig (figure numbers in this article),
+# text (anchor of the paragraph that explains it, when it has no figure), mix (ingredient tags of a combined method),
+# how, good, weak, parents (ids of the two methods a combined method takes ideas from).
+root: Optimisation
+branches:
+  - name: Uses the slope (gradient)
+    color: blue
+    blurb: 'These methods compute the gradient $\nabla f$, the direction of steepest climb, and step against it.'
+    groups:
+      - name: Plain steps
+        items:
+          - id: gd
+            name: Gradient descent
+            fig: '1, 2a'
+            how: 'Takes a small step down the steepest slope, $\mathbf x \leftarrow \mathbf x - \eta\,\nabla f(\mathbf x)$, with a fixed or scheduled step size $\eta$.'
+            good: 'Simple and cheap. It reaches the minimum of any convex cost if the step is small enough.'
+            weak: 'It stops in the first valley it meets, and it is slow along long, curved valleys.'
+          - id: mom
+            name: Momentum (heavy ball)
+            fig: '2b'
+            how: 'Keeps a velocity that adds up past gradients, $\mathbf v \leftarrow \beta\,\mathbf v - \eta\,\nabla f$, then moves by it, $\mathbf x \leftarrow \mathbf x + \mathbf v$. Steady slopes add up and the slopes over small bumps mostly cancel. Nesterov''s version looks ahead before it computes the gradient.'
+            good: 'Rolls through small ripples and moves faster along valley floors.'
+            weak: 'It can overshoot and oscillate, and it needs $\beta$ and $\eta$ to be tuned.'
+          - id: adam
+            name: Adam and AdamW
+            fig: '2c'
+            text: t-adam
+            note: most used for neural networks
+            how: 'Keeps running averages of the gradient, $m$, and of its square, $s$, for every input, and steps by $-\eta\, m/(\sqrt s + \epsilon)$. Like SGD, it usually runs on gradients from small random batches. Every input gets its own step size. AdamW also shrinks the weights a little at each step.'
+            good: 'The default for training neural networks. It works well with little tuning, even with millions of parameters.'
+            weak: 'Its steps have a fixed length, so it can stop in a small local minimum. On the test landscape it did, with a step size of 0.05. On some tasks it generalises less well than gradient descent with momentum.'
+      - name: Uses curvature too
+        items:
+          - id: newton
+            name: Newton and Gauss–Newton
+            text: t-newton
+            how: 'Fits a bowl to the cost from its second derivatives (the Hessian) and jumps to the bottom of the bowl. Gauss–Newton builds the bowl from first derivatives alone, for sum-of-squares costs.'
+            good: 'Needs very few steps close to a minimum.'
+            weak: 'The Hessian holds $n^2$ numbers for $n$ inputs, and far from a minimum the jump can go uphill.'
+          - id: lm
+            name: Levenberg–Marquardt
+            fig: '3b'
+            how: 'Gauss–Newton with a damping number $\lambda$. A large $\lambda$ gives a short gradient step, a small $\lambda$ a full Gauss–Newton step. $\lambda$ shrinks after a good step and grows after a bad one.'
+            good: 'The standard tool for curve fitting. It needed 34 steps on the Rosenbrock valley of Figure 3b.'
+            weak: 'Only for sum-of-squares costs, and its memory grows as $n^2$.'
+          - id: lbfgs
+            name: Quasi-Newton (BFGS, L-BFGS)
+            text: t-lbfgs
+            how: 'Learns the curvature from how the gradient changed over recent steps, and tries a few step lengths along each new direction to pick a good one. L-BFGS keeps only the last few steps, so it suits costs with many inputs.'
+            good: 'Fast and almost free of settings on smooth costs. It is the local search inside dual annealing.'
+            weak: 'It needs exact gradients, because noise spoils its curvature estimate. It stops in the nearest minimum.'
+      - name: Slope plus noise
+        items:
+          - id: sgd
+            name: Stochastic gradient descent
+            text: t-sgd
+            note: mini-batch noise
+            how: 'Computes the gradient on a small random batch of the data, so each step follows the true gradient plus noise.'
+            good: 'Cheap steps on huge datasets. The noise helps it leave sharp minima.'
+            weak: 'Progress is noisy, and it needs a step-size schedule.'
+          - id: cos
+            name: Cosine schedule with restarts
+            note: mini-batch noise
+            fig: '2d'
+            how: 'Shrinks the step size along a cosine curve, then jumps back to a large step. Each restart can throw the walker into a new basin.'
+            good: 'Visits several good minima in one run and is easy to add to training.'
+            weak: 'The restart period is one more setting.'
+          - id: lang
+            name: Langevin dynamics
+            note: thermal noise
+            fig: '7'
+            how: 'A gradient step plus Gaussian noise of size $\sqrt{2\eta T}$. At a fixed temperature $T$ it samples the Boltzmann density $e^{-f/T}$. Lowering $T$ over time turns it into annealing.'
+            good: 'Climbs out of valleys and prefers wide basins.'
+            weak: 'It needs a cooling schedule, and high barriers take a long time to cross.'
+  - name: Uses only costs
+    color: green
+    blurb: 'These methods only ask for the cost at chosen points. They suit costs that jump, are noisy or come from a simulation.'
+    groups:
+      - name: Direct search
+        items:
+          - id: nm
+            name: Nelder–Mead
+            fig: '3a'
+            how: 'Keeps a simplex of $n+1$ points and replaces the worst corner by reflecting it through the others. The simplex stretches after a good move and shrinks after a bad one.'
+            good: 'Needs no gradient and copes with small, jumpy costs.'
+            weak: 'Slow beyond about ten inputs, and the result depends on the starting simplex.'
+          - id: ps
+            name: Pattern search
+            how: 'Tries a step along each axis, or along a fixed set of directions, and halves the step when none of them improves the cost.'
+            good: 'Simple, with proofs that it converges on smooth costs.'
+            weak: 'Slow when there are many inputs.'
+      - name: Random moves, accept or reject
+        items:
+          - id: sa
+            name: Simulated annealing
+            note: thermal noise
+            fig: '4, 5'
+            how: 'Proposes a random move and accepts it with probability $\min(1, e^{-\Delta f/T})$, the Metropolis rule, while the temperature $T$ falls.'
+            good: 'Works on any cost, including yes-or-no choices.'
+            weak: 'It needs slow cooling and many cost evaluations.'
+          - id: gsa
+            name: Generalised annealing
+            text: t-gsa
+            note: heavy-tailed jumps
+            how: 'Draws its moves from a heavy-tailed distribution (Tsallis and Stariolo), so most moves are tiny and a few cross the whole search space.'
+            good: 'Jumps over barriers without climbing them.'
+            weak: 'Once the best valley is found, the long jumps waste evaluations.'
+      - name: Populations
+        items:
+          - id: es
+            name: Evolution strategies, CMA-ES
+            how: 'Samples a cloud of points from a normal distribution, keeps the best ones, and moves and reshapes the cloud towards them. CMA-ES learns the shape of the cloud, which works like a curvature estimate.'
+            good: 'Works on rugged and noisy costs.'
+            weak: 'Each step needs many cost evaluations.'
+          - id: ga
+            name: Genetic algorithms
+            how: 'Keeps a population of answers, combines pairs of them (crossover), changes them at random (mutation) and keeps the fittest.'
+            good: 'A natural fit for strings of choices and mixed problems.'
+            weak: 'Needs many evaluations and has many settings.'
+          - id: pso
+            name: Particle swarm
+            how: 'Each particle moves with a velocity that is pulled towards its own best point and towards the best point of the whole swarm.'
+            good: 'Simple, and easy to run in parallel.'
+            weak: 'The swarm can collapse onto one point too early.'
+      - name: Model of the cost
+        items:
+          - id: bo
+            name: Bayesian optimisation
+            how: 'Fits a statistical model, often a Gaussian process, to the costs seen so far, and picks the next point where the model expects a low cost or is unsure.'
+            good: 'Needs very few evaluations, so it suits costly experiments and the tuning of model settings.'
+            weak: 'The model gets slow as points pile up, and it works best below about 20 inputs.'
+  - name: Many walkers or memory
+    color: purple
+    blurb: 'These methods run many searches at once or remember where the search has been.'
+    groups:
+      - name: Walkers in parallel
+        items:
+          - id: ms
+            name: Multi-start
+            how: 'Runs a local method from many random starting points and keeps the best result.'
+            good: 'Trivial to run in parallel.'
+            weak: 'The starts do not share what they learn.'
+          - id: re
+            name: Replica exchange
+            note: swaps between temperatures
+            fig: '8a'
+            how: 'Runs copies of the search on a ladder of temperatures and now and then swaps neighbours, with a probability that keeps the statistics correct. Good valleys found by hot copies pass down to the cold ones.'
+            good: 'Escapes traps that stop a single annealing run, and the copies run in parallel.'
+            weak: 'It needs a temperature ladder, and the cost grows with the number of copies.'
+      - name: Memory of visited places
+        items:
+          - id: tabu
+            name: Tabu search
+            how: 'Moves to the best neighbouring answer, even uphill, and forbids recent moves for a while so that it does not go round in circles.'
+            good: 'Strong on scheduling and routing problems.'
+            weak: 'Mostly for yes-or-no and whole-number problems, and the memory length needs tuning.'
+          - id: mtd
+            name: Metadynamics
+            fig: '9'
+            how: 'Adds a small hill of extra cost wherever the walker has been. The hills fill visited valleys and push the walker on, and their sum gives a map of the landscape.'
+            good: 'Escapes valleys and maps them in the same run.'
+            weak: 'It needs a few well-chosen coordinates to place the hills on.'
+  - name: Quantum effects
+    color: orange
+    blurb: 'These methods use quantum physics, or ideas taken from it, mostly for yes-or-no problems (QUBOs).'
+    items:
+      - id: qa
+        name: Quantum annealing
+        note: tunnelling
+        fig: '10, 11'
+        how: 'Turns a mixing energy slowly into the QUBO energy, so the qubits stay in the lowest state (the adiabatic theorem). The qubits can tunnel through thin barriers.'
+        good: 'Made for yes-or-no problems, and tunnels through thin, tall barriers that heat rarely climbs.'
+        weak: 'Needs special hardware, its speed limit is the smallest energy gap, and its real-world advantage is still an open question.'
+      - id: sb
+        name: Simulated bifurcation
+        note: quantum-inspired
+        how: 'Simulates a network of nonlinear oscillators, an idea taken from quantum parametric oscillators, on ordinary hardware. Each oscillator ends on one side of a fork, and that side gives one bit.'
+        good: 'Very fast on GPUs.'
+        weak: 'A heuristic, so it can miss the optimum.'
+  - name: Combined methods
+    color: grey
+    blurb: 'Each of these joins the ideas of methods above. The coloured tags name the ingredients, and the parents in each card link to the methods it comes from.'
+    items:
+      - id: hmc
+        mix: [gradient, momentum, randomness]
+        name: Hamiltonian Monte Carlo
+        parents: [mom, lang]
+        how: 'Gives the walker a random push, lets it roll without friction along the slope for a while, then accepts the end point with a Metropolis test.'
+        good: 'Long moves that follow the landscape. It is the standard sampler in Bayesian statistics.'
+        weak: 'It needs gradients and a tuned path length.'
+      - id: da
+        mix: [randomness, gradient]
+        name: Dual annealing
+        fig: '6'
+        parents: [gsa, lbfgs]
+        how: 'Generalised annealing with heavy-tailed jumps, plus an L-BFGS local search whenever the walker finds a new best point.'
+        good: 'Built into SciPy. The jumps explore and the local search finishes.'
+        weak: 'It used about 4,000 cost evaluations even in two dimensions.'
+      - id: bh
+        mix: [randomness, gradient]
+        name: Basin hopping
+        text: t-memetic
+        parents: [sa, lbfgs]
+        how: 'Makes a random jump, runs a local search to the floor of the new valley, and accepts that valley with the Metropolis rule. The search hops from valley floor to valley floor.'
+        good: 'Strong on finding the shapes of molecules and atomic clusters (Wales and Doye, 1997).'
+        weak: 'Each hop costs a full local search.'
+      - id: memetic
+        mix: [population, gradient]
+        name: Memetic algorithms
+        note: evolution plus learning
+        text: t-memetic
+        parents: [ga, lbfgs]
+        how: 'A genetic algorithm in which every new answer first runs a local search, and selection judges the answer by where that search ends. Nature does the same with evolution and learning (the Baldwin effect).'
+        good: 'Joins the broad search of a population with the precision of a local search. Strong on routing, scheduling and molecular problems.'
+        weak: 'Every member of the population pays for a local search, so each generation is costly.'
+      - id: mwmtd
+        mix: [parallel, memory]
+        name: Multiple-walker metadynamics
+        text: t-mwmtd
+        parents: [ms, mtd]
+        how: 'Several walkers run at once and all add their hills to one shared memory. Each walker is pushed away from places that any of them has visited.'
+        good: 'Maps a landscape faster than one walker, and runs in parallel.'
+        weak: 'Like plain metadynamics, it needs a few well-chosen coordinates to place the hills on.'
+      - id: are
+        mix: [randomness, parallel]
+        name: Annealed replica exchange
+        fig: '8b'
+        parents: [sa, re]
+        how: 'Replica exchange whose whole ladder of temperatures cools over time.'
+        good: 'Explores early and refines late, so its coldest copy ends very close to the floor.'
+        weak: 'Two schedules to set, the ladder and the cooling.'

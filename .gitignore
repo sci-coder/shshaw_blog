@@ -14,3 +14,7 @@ Thumbs.db
 *.swp
 *.swo
 *~
+# Quarto working files (posts written in .qmd)
+.quarto/
+content/**/*_files/
+__pycache__/

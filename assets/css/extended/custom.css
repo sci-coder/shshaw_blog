@@ -257,10 +257,10 @@
     margin: 32px 0 8px; padding: 16px 20px; border: 1px solid var(--border);
     border-radius: 10px; background: var(--entry);
 }
-.box-title { font-weight: 700; margin-bottom: 8px; }
-.series-box ol, .related-box ul { margin: 0; padding-left: 20px; }
-.series-box li, .related-box li { margin: 6px 0; }
-.related-box li .muted { display: block; font-size: 14px; }
+.box-title { font-weight: 700; margin-bottom: 6px; }
+.series-box ol + .box-title { margin-top: 14px; }
+.series-box ol, .series-box ul, .related-box ul { margin: 0; padding-left: 20px; }
+.series-box li, .related-box li { margin: 4px 0; }
 .muted { color: var(--secondary); }
 .series-box a, .related-box a { box-shadow: 0 1px 0 var(--accent); }
 
@@ -281,3 +281,70 @@
 .project-pitch { color: var(--secondary); font-size: 14px; margin-top: 6px; }
 .project-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .project-tags span { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+
+/* ---------- Figure links ("Figure 2c" in the text jumps to the figure) ---------- */
+.post-content figure { scroll-margin-top: 24px; }
+
+/* Author name in the post meta links to the About page */
+.post-meta .author-link { color: inherit; box-shadow: 0 1px 0 var(--accent); }
+.post-meta .author-link:hover { color: var(--accent); }
+
+/* ---------- Interactive family tree (shortcode method-tree) ---------- */
+.mtree { --c: #555; text-align: left; font-size: 15.5px; line-height: 1.5;
+         border: 1px solid var(--border); border-radius: 10px; padding: 14px 14px 10px; background: var(--entry); }
+.mtree-blue { --c: #1f77b4; } .mtree-green { --c: #2a9d3a; } .mtree-purple { --c: #8a5cc4; }
+.mtree-orange { --c: #e07b00; } .mtree-grey { --c: #6b6b6b; }
+.dark .mtree-blue { --c: #5aa9e6; } .dark .mtree-green { --c: #5cc46a; } .dark .mtree-purple { --c: #b28ae8; }
+.dark .mtree-orange { --c: #f5a142; } .dark .mtree-grey { --c: #9a9a9a; }
+.mtree-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.mtree-bar button { font-size: 13px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px;
+                    background: var(--theme); color: var(--primary); cursor: pointer; }
+.mtree-bar button:hover { border-color: var(--accent); }
+.mtree-hint { font-size: 13px; color: var(--secondary); }
+.mtree-root { font-weight: 700; font-size: 17px; }
+.post-content .mtree ul.mtree-list { list-style: none; margin: 0; padding: 0 0 0 10px; }
+.post-content .mtree li { position: relative; margin: 0; padding: 0 0 0 20px; }
+.mtree li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid var(--c); }
+.mtree li:last-child::before { bottom: auto; height: 0.95em; }
+.mtree li::after { content: ""; position: absolute; left: 0; top: 0.95em; width: 15px; border-top: 2px solid var(--c); }
+.mtree summary { list-style: none; cursor: pointer; padding: 1px 22px 1px 0; position: relative; }
+.mtree summary::-webkit-details-marker { display: none; }
+.mtree-chev { position: absolute; right: 2px; top: 1px; }
+.mtree-chev::after { content: "+"; color: var(--secondary); font-weight: 700; }
+.mtree details[open] > summary .mtree-chev::after { content: "−"; }
+.mtree-bname { color: var(--c); font-weight: 700; font-size: 16.5px; }
+.mtree-gname { color: var(--c); font-weight: 600; }
+.mtree-blurb { margin: 0 0 4px 10px; font-size: 14px; color: var(--secondary); }
+.mtree-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--c);
+             margin-right: 6px; vertical-align: 0; }
+.mtree-dot.in-article { box-shadow: 0 0 0 2px var(--theme), 0 0 0 3.5px var(--primary); }
+.mtree-name { font-weight: 500; }
+.mtree-dot.in-article + .mtree-name { font-weight: 700; }
+.mtree-note { font-style: italic; color: var(--secondary); font-size: 13.5px; margin-left: 4px; }
+.mtree-fig { color: #b06f00; font-weight: 700; font-size: 13.5px; margin-left: 4px; }
+.dark .mtree-fig { color: var(--accent); }
+.mtree-card { margin: 4px 0 10px; padding: 8px 12px; border-left: 3px solid var(--c); background: var(--theme);
+              border-radius: 0 8px 8px 0; font-size: 14.5px; }
+.post-content .mtree-card p { margin: 4px 0; font-family: inherit; }
+.mtree-parents a, .mtree-see a { font-weight: 600; }
+.mtree summary:hover .mtree-name { color: var(--accent); }
+@keyframes mtree-flash { from { background: rgba(240, 180, 60, 0.45); } to { background: transparent; } }
+.mtree-flash > summary { animation: mtree-flash 1.6s ease-out; border-radius: 6px; }
+.post-content a.mtree-fig { box-shadow: none; text-decoration: none; }
+.post-content a.mtree-fig:hover { text-decoration: underline; }
+.mtree-mix { white-space: nowrap; margin-left: 4px; }
+.mtree-tag { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1.5; padding: 0 7px;
+             border-radius: 999px; color: var(--c); border: 1px solid var(--c); vertical-align: 1px; }
+.mtree-plus { color: var(--secondary); font-size: 12px; margin: 0 3px; }
+
+/* ---------- Figures made of separate panels (one video per panel) ---------- */
+.fig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.post-content .fig-grid video { width: 100%; margin: 0; }
+@media (max-width: 600px) { .fig-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Figures written by tools/qmd2hugo.py (Quarto posts) ---------- */
+.post-content figure.post-fig { text-align: center; margin: 1.5em 0; }
+.post-content .fig-cap { font-size: 0.9em; opacity: 0.75; margin-top: 0.5em; text-align: left; font-weight: 400; line-height: 1.55; }
+.post-content .subfig { margin: 0; }
+.post-content .subcap { font-size: 0.85em; opacity: 0.8; margin-top: 4px; }
+.post-content #refs .csl-entry { font-size: 0.92em; margin: 0 0 0.6em; padding-left: 1.6em; text-indent: -1.6em; }

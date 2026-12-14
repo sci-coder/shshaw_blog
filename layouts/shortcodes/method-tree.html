@@ -1,0 +1,99 @@
+{{- /* Interactive family tree of methods. Data: method_tree.yaml in the page bundle (or the file named
+       by the "data" parameter). Usage: {{< method-tree >}} inside a Quarto figure div (Quarto adds the figure and caption), or
+       {{< method-tree id="fig-10" >}}<strong>Figure 10.</strong> caption{{< /method-tree >}} in plain Markdown.
+       Works without JavaScript (native <details>); the script only adds "show/hide all" and parent links. */ -}}
+{{- $file := .Get "data" | default "method_tree.yaml" }}
+{{- $d := (.Page.Resources.Get $file) | transform.Unmarshal }}
+{{- $names := dict }}
+{{- range $d.branches }}{{ range .groups }}{{ range .items }}{{ $names = merge $names (dict .id .name) }}{{ end }}{{ end }}{{ range .items }}{{ $names = merge $names (dict .id .name) }}{{ end }}{{ end }}
+{{- $tags := dict "gradient" (slice "Gradient" "blue") "momentum" (slice "Momentum" "blue")
+      "randomness" (slice "Randomness" "green") "population" (slice "Population" "green")
+      "parallel" (slice "Parallel walkers" "purple") "memory" (slice "Memory" "purple") }}
+{{- define "partials/mtree-leaf.html" }}
+  {{- $it := .it }}
+  <li class="mtree-item">
+    <details class="mtree-leaf" id="m-{{ $it.id }}">
+      <summary>
+        <span class="mtree-dot{{ if or $it.fig $it.text }} in-article{{ end }}" aria-hidden="true"></span>
+        <span class="mtree-name">{{ $it.name }}</span>
+        {{- with $it.note }} <span class="mtree-note">{{ . }}</span>{{ end }}
+        {{- with $it.mix }} <span class="mtree-mix">
+          {{- range $i, $m := . }}{{ if $i }}<span class="mtree-plus">+</span>{{ end }}{{ $t := index $.tags $m }}<span class="mtree-tag mtree-{{ index $t 1 }}">{{ index $t 0 }}</span>{{ end }}</span>
+        {{- end }}
+        {{- if $it.fig }} <a class="mtree-fig" href="#fig-{{ replaceRE `[a-z]` `` (index (split $it.fig ", ") 0) }}">Fig. {{ $it.fig }}</a>
+        {{- else if $it.text }} <a class="mtree-fig" href="#{{ $it.text }}">in text</a>{{ end }}
+        <span class="mtree-chev" aria-hidden="true"></span>
+      </summary>
+      <div class="mtree-card">
+        {{- with $it.parents }}
+        <p class="mtree-parents"><strong>Combines</strong> {{ range $i, $p := . }}{{ if $i }} + {{ end }}<a class="mtree-plink" href="#m-{{ $p }}">{{ index $.names $p }}</a>{{ end }}</p>
+        {{- end }}
+        <p><strong>How it works.</strong> {{ $it.how | markdownify }}</p>
+        <p><strong>Good at.</strong> {{ $it.good | markdownify }}</p>
+        <p><strong>Weak at.</strong> {{ $it.weak | markdownify }}</p>
+
+      </div>
+    </details>
+  </li>
+{{- end }}
+{{- with .Get "id" }}<figure id="{{ . }}" class="mtree-figure">{{ end }}
+<div class="mtree">
+  <div class="mtree-bar">
+    <button type="button" data-mtree="open">Show all details</button>
+    <button type="button" data-mtree="close">Hide all details</button>
+    <span class="mtree-hint">Click a method to see how it works.</span>
+  </div>
+  <div class="mtree-root">{{ $d.root }}</div>
+  <ul class="mtree-list">
+  {{- range $d.branches }}
+    <li class="mtree-branch mtree-{{ .color }}">
+      <details open>
+        <summary><span class="mtree-bname">{{ .name }}</span><span class="mtree-chev" aria-hidden="true"></span></summary>
+        {{- with .blurb }}<p class="mtree-blurb">{{ . | markdownify }}</p>{{ end }}
+        <ul class="mtree-list">
+        {{- range .groups }}
+          <li class="mtree-group">
+            <details open>
+              <summary><span class="mtree-gname">{{ .name }}</span><span class="mtree-chev" aria-hidden="true"></span></summary>
+              <ul class="mtree-list">
+              {{- range .items }}{{ partial "mtree-leaf.html" (dict "it" . "names" $names "tags" $tags) }}{{ end }}
+              </ul>
+            </details>
+          </li>
+        {{- end }}
+        {{- range .items }}{{ partial "mtree-leaf.html" (dict "it" . "names" $names "tags" $tags) }}{{ end }}
+        </ul>
+      </details>
+    </li>
+  {{- end }}
+  </ul>
+</div>
+{{- with .Inner }}
+<figcaption class="fig-cap">{{ . | safeHTML }}</figcaption>
+{{- end }}
+{{- with .Get "id" }}</figure>{{ end }}
+<script>
+(function () {
+  var root = document.currentScript.previousElementSibling;
+  if (!root) return;
+  var leaves = root.querySelectorAll('details.mtree-leaf');
+  root.querySelectorAll('[data-mtree]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('data-mtree') === 'open';
+      root.querySelectorAll('details').forEach(function (d) { if (open || d.classList.contains('mtree-leaf')) d.open = open; });
+    });
+  });
+  function reveal(el) {
+    for (var p = el; p && p !== root; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('mtree-flash'); void el.offsetWidth; el.classList.add('mtree-flash');
+  }
+  root.querySelectorAll('a.mtree-plink').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var t = document.getElementById(a.getAttribute('href').slice(1));
+      if (t) { e.preventDefault(); reveal(t); }
+    });
+  });
+})();
+</script>

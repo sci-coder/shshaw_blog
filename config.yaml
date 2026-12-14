@@ -4,6 +4,10 @@ defaultContentLanguage: en
 title: Hashed Science
 theme: PaperMod  # Stable theme that works with all Hugo versions
 
+# Posts written in Quarto: index.qmd + references.bib are the source, tools/qmd2hugo.py writes index.md.
+# Hugo reads only index.md, so it must not publish the sources or Quarto's working folders.
+ignoreFiles: ['\.qmd$', '\.bib$', '\.quarto', '_files/']
+
 # SEO: sitemap.xml, robots.txt and RSS help search engines find and re-crawl pages.
 enableRobotsTXT: true
 sitemap:

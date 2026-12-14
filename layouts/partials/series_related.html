@@ -1,22 +1,26 @@
-{{- /* Series list (if the post has `series`) and up to 3 related articles. */ -}}
-{{- range .GetTerms "series" }}
-<nav class="series-box" aria-label="Series">
-  <div class="box-title">Series · <a href="{{ .Permalink }}">{{ .LinkTitle }}</a></div>
+{{- /* One box: the series list (if the post has `series`), then up to 3 related articles that are not in it. */ -}}
+{{- $shown := slice .Permalink }}
+{{- $series := .GetTerms "series" }}
+{{- range $series }}{{ range .Pages }}{{ $shown = $shown | append .Permalink }}{{ end }}{{ end }}
+{{- $related := slice }}
+{{- range where (site.RegularPages.Related .) "Section" "posts" }}
+  {{- if and (not (in $shown .Permalink)) (lt (len $related) 3) }}{{ $related = $related | append . }}{{ end }}
+{{- end }}
+{{- if or $series $related }}
+<nav class="series-box" aria-label="More articles">
+  {{- range $series }}
+  <div class="box-title">Series: <a href="{{ .Permalink }}">{{ .LinkTitle }}</a></div>
   <ol>
     {{- range .Pages.ByDate }}
-    <li>{{ if eq .Permalink $.Permalink }}<strong>{{ .Title }}</strong> <span class="muted">(you are here)</span>{{ else }}<a href="{{ .Permalink }}">{{ .Title }}</a>{{ end }}</li>
+    <li>{{ if eq .Permalink $.Permalink }}<strong>{{ .Title }}</strong>{{ else }}<a href="{{ .Permalink }}">{{ .Title }}</a>{{ end }}</li>
     {{- end }}
   </ol>
-</nav>
-{{- end }}
-{{- $related := where (site.RegularPages.Related .) "Section" "posts" | first 3 }}
-{{- with $related }}
-<nav class="related-box" aria-label="Related articles">
-  <div class="box-title">You may also like</div>
+  {{- end }}
+  {{- with $related }}
+  <div class="box-title">Related</div>
   <ul>
-    {{- range . }}
-    <li><a href="{{ .Permalink }}">{{ .Title }}</a><span class="muted">{{ .Summary | plainify | truncate 120 }}</span></li>
-    {{- end }}
+    {{- range . }}<li><a href="{{ .Permalink }}">{{ .Title }}</a></li>{{ end }}
   </ul>
+  {{- end }}
 </nav>
 {{- end }}

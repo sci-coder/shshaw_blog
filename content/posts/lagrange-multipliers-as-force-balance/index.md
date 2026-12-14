@@ -4,6 +4,7 @@ date: 2026-08-20T10:00:00+09:00
 draft: false
 tags: ["optimization", "physics", "calculus", "intuition", "mechanics"]
 categories: ["Primers", "Optimization"]
+series: ["Optimisation through physics"]
 summary: "A picture-first primer: a bead slides on a wire until the wire's push cancels the pull, and that balance is the Lagrange condition."
 math: true
 ShowToc: false
