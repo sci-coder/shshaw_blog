@@ -1,4 +1,3 @@
-
 ---
 title: "Life, Intelligence, and the Algorithm of Free Energy"
 aliases:
