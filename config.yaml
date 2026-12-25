@@ -79,6 +79,10 @@ menu:
       name: Articles
       url: /posts/
       weight: 10
+    - identifier: essays
+      name: Essays
+      url: /essays/
+      weight: 12
     - identifier: about
       name: About
       url: /about/
