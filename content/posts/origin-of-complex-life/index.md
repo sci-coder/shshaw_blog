@@ -3,7 +3,7 @@ title: "Life, Intelligence, and the Algorithm of Free Energy"
 aliases:
   - /essays/origin-of-complex-life/
 date: 2026-03-12T15:45:00+09:00
-draft: false
+draft: true
 tags: ["philosophy", "science", "thermodynamics", "evolution", "complex-systems", "artificial-intelligence"]
 categories: ["Essays"]
 summary: "An exploration of how complex life emerges as an efficient free energy consumption system, from thermodynamic origins to the rise of intelligence and AI."
