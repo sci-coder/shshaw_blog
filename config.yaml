@@ -62,7 +62,7 @@ params:
       quantitative finance, ML research, physics-based ML and optimization.
 
   footer:
-    text: "[Essays](/shshaw_blog/essays/) · [Fun](/shshaw_blog/fun/)"
+    text: "[Fun](/shshaw_blog/fun/)"
 
   # Social Icons (update with your links)
   socialIcons:
@@ -79,10 +79,6 @@ menu:
       name: Articles
       url: /posts/
       weight: 10
-    - identifier: essays
-      name: Essays
-      url: /essays/
-      weight: 12
     - identifier: about
       name: About
       url: /about/

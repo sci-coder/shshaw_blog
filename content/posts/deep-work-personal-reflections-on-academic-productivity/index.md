@@ -1,8 +1,9 @@
 ---
 title: "Deep Work, Productivity, and Finding Balance in a Distracted World"
 aliases:
-  - /posts/deep-work-personal-reflections-on-academic-productivity/
+  - /essays/deep-work-personal-reflections-on-academic-productivity/
 date: 2018-10-03
+draft: false
 tags: ["productivity", "growth", "motivation"]
 categories: ["Productivity"]
 ShowToc: true
